@@ -32,6 +32,7 @@ function bcast(room, msg, except) { const s = JSON.stringify(msg); for (const [i
 
 const wss = new WebSocketServer({ server, maxPayload: 16 * 1024 }); // istalgan yo'l: /ws, /live
 wss.on('connection', (ws) => {
+  console.log('ulanish');
   const id = nextId++;
   let room = null, code = null;
   const send = (m) => { if (ws.readyState === 1) ws.send(JSON.stringify(m)); };
@@ -68,4 +69,6 @@ wss.on('connection', (ws) => {
   ws.on('close', leave);
 });
 
+server.on('upgrade', (req) => console.log('upgrade', req.url, req.headers['sec-websocket-version'], req.headers['sec-websocket-extensions'] || '', req.headers.connection, req.headers.upgrade));
+wss.on('wsClientError', (e) => console.log('wsClientError', e.message));
 server.listen(PORT, () => console.log('Bambuk trassa serveri: ' + PORT));
