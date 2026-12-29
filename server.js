@@ -30,7 +30,7 @@ function newCode() { let c; do { c = String(1000 + Math.floor(Math.random() * 90
 function peersOf(room, except) { return [...room.players.entries()].filter(([id]) => id !== except).map(([id, p]) => ({ id, slot: p.slot })); }
 function bcast(room, msg, except) { const s = JSON.stringify(msg); for (const [id, p] of room.players) if (id !== except && p.ws.readyState === 1) p.ws.send(s); }
 
-const wss = new WebSocketServer({ server, path: '/ws', maxPayload: 16 * 1024 });
+const wss = new WebSocketServer({ server, maxPayload: 16 * 1024 }); // istalgan yo'l: /ws, /live
 wss.on('connection', (ws) => {
   const id = nextId++;
   let room = null, code = null;
