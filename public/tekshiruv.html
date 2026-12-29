@@ -1,0 +1,15 @@
+<!doctype html><html lang="uz"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Server tekshiruvi</title>
+<body style="font:18px system-ui;background:#10180e;color:#eee;padding:20px"><h2>Bambuk trassa: server tekshiruvi</h2><pre id="o">Tekshirilmoqda…</pre>
+<script>
+const o=document.getElementById('o'),L=[];const log=s=>{L.push(s);o.textContent=L.join('\n')};
+const url=(location.protocol==='https:'?'wss://':'ws://')+location.host+'/ws';
+const t0=performance.now();
+const A=new WebSocket(url);let B;
+A.onopen=()=>{log('1-telefon ulandi');A.send(JSON.stringify({t:'create'}))};
+A.onmessage=e=>{const m=JSON.parse(e.data);
+ if(m.t==='room'){log('Xona ochildi: '+m.code);B=new WebSocket(url);B.onopen=()=>{log('2-telefon ulandi');B.send(JSON.stringify({t:'join',code:m.code}))};
+  B.onmessage=ev=>{const n=JSON.parse(ev.data);if(n.t==='room')log('2-telefon xonaga qo\'shildi ('+n.code+')');if(n.t==='err')log('XATO: '+n.msg)}}
+ if(m.t==='peer'){log('1-telefon sherikni ko\'rdi');log('NATIJA: OK ('+Math.round(performance.now()-t0)+' ms)');A.close();B&&B.close()}};
+A.onerror=()=>log('XATO: ulanib bo\'lmadi');
+setTimeout(()=>{if(!L.some(x=>x.startsWith('NATIJA')))log('NATIJA: javob kelmadi')},15000);
+</script></body></html>
