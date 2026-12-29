@@ -1,0 +1,10 @@
+{
+  "name": "bambuk-trassa-server",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Bambuk trassa poyga o'yini: onlayn xona serveri",
+  "main": "server.js",
+  "scripts": { "start": "node server.js" },
+  "engines": { "node": ">=18" },
+  "dependencies": { "ws": "^8.18.0" }
+}

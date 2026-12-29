@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>Bambuk trassa</title>
+<meta name="claude:search" content="Brauzerda o'ynaladigan 3D poyga o'yini: ko'k sport mashina 4 ta raqib mashina bilan bambuk o'rmonidagi yog'och tarnovlar, soy ustidan sakrash, orqadan qulaydigan ko'prik, dumalovchi toshlar, yiqiladigan bambuk, sakrovchi baliqlar, loy va ko'l ustidagi suv bosgan yo'l orqali marragacha poyga qiladi. Har zonada o'z osmoni va yorug'ligi bor. O'rinlar, mashina chizilishi va egilishi, uchqunlar, sherik bilan onlayn o'ynash uchun xona rejimi bor. Three.js.">
+<style>
+:root{color-scheme:dark;--ink:#f6f3ea;--acc:#f2c14e;--deep:#13200f}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;overflow:hidden;background:#0d140b;color:var(--ink);font:16px/1.45 "Rubik",system-ui,sans-serif;touch-action:none;user-select:none;-webkit-user-select:none}
+#game,#game canvas{position:fixed;inset:0;width:100%;height:100%;display:block}
+[hidden]{display:none!important}
+input{user-select:text;-webkit-user-select:text;touch-action:auto}
+#zflash,#vign{position:fixed;inset:0;pointer-events:none;z-index:2;opacity:0}
+#vign{opacity:1;background:radial-gradient(ellipse at 50% 50%,rgba(0,0,0,0) 55%,rgba(0,0,0,.38) 100%)}
+#fxc{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:2}
+.lgrp{display:flex;gap:8px;align-items:flex-start}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:10px}
+.row input{font:inherit;font-size:22px;font-weight:700;letter-spacing:4px;width:150px;min-height:48px;border-radius:12px;border:2px solid #ffffff44;background:#0b120acc;color:var(--ink);padding:6px 12px;text-align:center}
+.big.alt{background:#e9e4d6}
+.ghostb{background:transparent;color:#cfc9b8;text-decoration:underline;margin-top:14px;padding:6px 0}
+.code{font-size:56px;font-weight:800;letter-spacing:8px;color:var(--acc);line-height:1.1;margin:4px 0}
+#reslist{list-style:none;padding:0;margin:10px 0;max-width:340px}
+#reslist li{display:flex;justify-content:space-between;gap:12px;padding:5px 10px;border-radius:8px;font-variant-numeric:tabular-nums}
+#reslist li.me{background:#f2c14e33;font-weight:700}
+#resplace{font-size:30px;font-weight:800;margin:0}
+#online{background:#0d140bd8}
+#online h2{margin:0 0 6px;font-size:28px}
+.layer{position:fixed;inset:0;display:none;align-items:center;justify-content:center;padding:20px;z-index:5}
+.layer.on{display:flex}
+#loading{background:radial-gradient(ellipse at 50% 40%,#2b4420,#0d140b 70%)}
+#loading div{text-align:center}
+#loading h1,#start h1{font-size:clamp(34px,7vw,52px);line-height:1.05;margin:0 0 10px;font-weight:800}
+.bar{width:220px;height:6px;border-radius:3px;background:#ffffff22;margin:16px auto 8px;overflow:hidden}
+.bar i{display:block;height:100%;width:40%;background:var(--acc);animation:ld 1.1s ease-in-out infinite alternate}
+@keyframes ld{from{transform:translateX(-60%)}to{transform:translateX(160%)}}
+#start,#result{background:linear-gradient(180deg,#0d140b00 0%,#0d140bd0 55%,#0d140bf2 100%);align-items:flex-end}
+.card{max-width:560px;width:100%;margin-bottom:4vh}
+.card p{margin:6px 0;color:#e6e2d6;max-width:62ch}
+.keys{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:8px 18px;margin:14px 0;font-size:15px}
+.keys b{color:var(--acc);font-weight:700}
+button{font:inherit;cursor:pointer;border:0;border-radius:12px;min-height:44px}
+.big{background:var(--acc);color:#1d1606;font-weight:800;font-size:19px;padding:12px 30px;margin-top:8px}
+.big:focus-visible,button:focus-visible{outline:3px solid #fff;outline-offset:2px}
+.small{font-size:12.5px;color:#cfc9b8;margin-top:14px}
+.small a{color:#cfc9b8}
+#hud{position:fixed;top:0;left:0;right:0;display:flex;gap:10px;align-items:flex-start;justify-content:space-between;padding:max(10px,env(safe-area-inset-top)) 12px 0;z-index:3;pointer-events:none}
+.pill{background:#0b120acc;border-radius:14px;padding:6px 14px;backdrop-filter:blur(6px)}
+.pill .v{font-size:26px;font-weight:800;font-variant-numeric:tabular-nums;line-height:1.1}
+.pill .l{font-size:12px;color:#cfc9b8}
+#tools{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;pointer-events:auto}
+#tools button{background:#0b120acc;color:var(--ink);font-size:14px;padding:6px 12px;backdrop-filter:blur(6px)}
+#progw{position:fixed;top:max(74px,calc(env(safe-area-inset-top) + 64px));left:50%;transform:translateX(-50%);width:min(320px,60vw);height:5px;background:#ffffff30;border-radius:3px;z-index:3;overflow:hidden}
+#prog{height:100%;width:0;background:var(--acc)}
+#msg{position:fixed;left:50%;top:30%;transform:translate(-50%,-50%) scale(.9);font-size:clamp(26px,6vw,44px);font-weight:800;text-align:center;opacity:0;transition:.2s;z-index:4;text-shadow:0 3px 18px #000c;pointer-events:none;width:90vw}
+#msg.on{opacity:1;transform:translate(-50%,-50%) scale(1)}
+#qhint{position:fixed;left:50%;top:120px;transform:translateX(-50%);background:#0b120ae0;padding:8px 14px;border-radius:12px;font-size:14px;display:none;z-index:4}
+#qhint.on{display:block}
+.tc{position:fixed;bottom:max(18px,env(safe-area-inset-bottom));display:none;gap:14px;z-index:4}
+body.touch .tc{display:flex}
+.tc.l{left:16px}.tc.r{right:16px}
+.tb{width:82px;height:82px;border-radius:50%;background:#0b120a99;border:2px solid #ffffff55;color:#fff;font-size:30px;font-weight:800;display:flex;align-items:center;justify-content:center;touch-action:none;backdrop-filter:blur(4px)}
+.tb.gas{background:#2e7d32aa;font-size:17px;width:96px;height:96px}
+.tb.brk{background:#a33a2aaa;font-size:15px}
+.tb.p{transform:scale(.93);background:#ffffff55}
+#restime{font-size:56px;font-weight:800;color:var(--acc);line-height:1.1}
+@media (prefers-reduced-motion:reduce){.bar i{animation:none}#msg{transition:none}}
+</style>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;700;800&display=swap" rel="stylesheet">
+</head>
+<body>
+<div id="game"></div>
+<canvas id="fxc"></canvas>
+<div id="zflash"></div><div id="vign"></div>
+<div id="loading" class="layer on"><div><h1>Bambuk trassa</h1><div class="bar"><i></i></div><p id="loadmsg">Yuklanmoqda…</p></div></div>
+
+<div id="hud">
+  <div class="lgrp"><div class="pill"><div class="v" id="time">0:00.0</div><div class="l">vaqt</div></div><div class="pill"><div class="v" id="place">1/5</div><div class="l">o'rin</div></div></div>
+  <div id="tools"><button id="qbtn">Sifat: yuqori</button><button id="rbtn">Qayta</button><button id="touchbtn">Tugmalar</button><button id="sbtn">Ovoz: bor</button></div>
+  <div class="pill" style="text-align:right"><div class="v" id="spd">0</div><div class="l">km/soat</div></div>
+</div>
+<div id="progw"><div id="prog"></div></div>
+<div id="msg"></div>
+<div id="qhint">Kadrlar sekin. "Sifat: past" ni bosib ko'ring.</div>
+
+<div class="tc l"><button class="tb" data-k="left" aria-label="Chapga">◀</button><button class="tb" data-k="right" aria-label="O'ngga">▶</button></div>
+<div class="tc r"><button class="tb brk" data-k="down" aria-label="Tormoz">TORMOZ</button><button class="tb gas" data-k="up" aria-label="Gaz">GAZ</button></div>
+
+<div id="start" class="layer">
+  <div class="card">
+    <h1>Bambuk trassa</h1>
+    <p>4 ta raqib mashina bilan poyga. 8 xil manzara: bambuk o'rmoni, gulli o'tloq, sharshara darasi, kuzgi o'rmon, ibodatxona, yomg'irli botqoq, ko'l ustidagi suv bosgan yo'l va kechki marra. Birinchi bo'lib marraga yeting. Tez yursangiz to'siqlar orqangizda qoladi, sekinlasangiz urilasiz.</p>
+    <div class="keys">
+      <div><b>Kompyuter:</b> ↑ yoki W gaz, ↓ yoki S tormoz, ← → yoki A D burish, R qaytadan</div>
+      <div><b>Telefon:</b> pastdagi GAZ, TORMOZ va ◀ ▶ tugmalari</div>
+    </div>
+    <p id="startbest"></p>
+    <div class="row"><button class="big" id="go">Yakka o'ynash</button><button class="big alt" id="onl">Sherik bilan (onlayn)</button></div>
+    <p class="small">Prototip. Osmonlar va yorug'lik (HDRI): <a href="https://polyhaven.com" target="_blank" rel="noopener">Poly Haven</a>, CC0, pmndrs/assets orqali. Qolgan teksturalar va modellar kodda yaratilgan.</p>
+  </div>
+</div>
+
+<div id="online" class="layer">
+  <div class="card">
+    <h2>Sherik bilan o'ynash</h2>
+    <p id="onmsg">Har kim o'z telefonida o'ynaydi. Biringiz xona oching, ikkinchingiz xona raqamini kiriting.</p>
+    <a id="onsite" class="big" style="display:inline-block;text-decoration:none" target="_blank" rel="noopener" hidden>Onlayn sahifani ochish</a>
+    <div class="row"><button class="big" id="mkroom">Xona ochish</button></div>
+    <div class="row" id="joinbox"><input id="code" inputmode="numeric" maxlength="4" placeholder="1234" aria-label="Xona raqami"><button class="big alt" id="joinroom">Qo'shilish</button></div>
+    <div id="roombox" hidden>
+      <p style="margin-top:12px">Xona raqami:</p>
+      <div class="code" id="roomcode"></div>
+      <p id="players"></p>
+      <button class="big" id="onstart">Poygani boshlash</button>
+      <p id="onwait" hidden>Xost poygani boshlashini kuting…</p>
+    </div>
+    <button class="ghostb" id="onback">Orqaga</button>
+  </div>
+</div>
+
+<div id="result" class="layer">
+  <div class="card">
+    <p>Marraga yetdingiz!</p>
+    <p id="resplace">1-o'rin</p>
+    <div id="restime">0:00.0</div>
+    <ol id="reslist"></ol>
+    <p id="resbest"></p>
+    <button class="big" id="again">Yana o'ynash</button>
+  </div>
+</div>
+
+<script src="./config.js"></script>
+<script type="importmap">{"imports":{"three":"./lib/three.module.js"}}</script>
+<script type="module" src="./game.js"></script>
+</body>
+</html>
