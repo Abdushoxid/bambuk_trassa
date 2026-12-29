@@ -4,6 +4,7 @@
 const o=document.getElementById('o'),L=[];const log=s=>{L.push(s);o.textContent=L.join('\n')};
 const url=(location.protocol==='https:'?'wss://':'ws://')+location.host+'/ws';
 const t0=performance.now();
+if(location.search.includes('echo')){const E=new WebSocket('wss://ws.postman-echo.com/raw');E.onopen=()=>log('Tashqi echo serverga ulandi');E.onerror=()=>log('Tashqi echo serverga ulanib bo\'lmadi');}
 const A=new WebSocket(url);let B;
 A.onopen=()=>{log('1-telefon ulandi');A.send(JSON.stringify({t:'create'}))};
 A.onmessage=e=>{const m=JSON.parse(e.data);
