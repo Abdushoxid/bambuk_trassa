@@ -4,6 +4,7 @@
 const o=document.getElementById('o'),L=[];const log=s=>{L.push(s);o.textContent=L.join('\n')};
 const url=(location.protocol==='https:'?'wss://':'ws://')+location.host+'/ws';
 const t0=performance.now();
+if(location.search.includes('qor')){const Q=new WebSocket('wss://qor-poyga.onrender.com/socket.io/?EIO=4&transport=websocket');Q.onopen=()=>log('qor-poyga ws ulandi');Q.onmessage=e=>log('qor-poyga: '+String(e.data).slice(0,40));Q.onerror=()=>log('qor-poyga ws ulanmadi');}
 if(location.search.includes('echo')){const E=new WebSocket('wss://ws.postman-echo.com/raw');E.onopen=()=>log('Tashqi echo serverga ulandi');E.onerror=()=>log('Tashqi echo serverga ulanib bo\'lmadi');}
 const A=new WebSocket(url);let B;
 A.onopen=()=>{log('1-telefon ulandi');A.send(JSON.stringify({t:'create'}))};
@@ -11,6 +12,6 @@ A.onmessage=e=>{const m=JSON.parse(e.data);
  if(m.t==='room'){log('Xona ochildi: '+m.code);B=new WebSocket(url);B.onopen=()=>{log('2-telefon ulandi');B.send(JSON.stringify({t:'join',code:m.code}))};
   B.onmessage=ev=>{const n=JSON.parse(ev.data);if(n.t==='room')log('2-telefon xonaga qo\'shildi ('+n.code+')');if(n.t==='err')log('XATO: '+n.msg)}}
  if(m.t==='peer'){log('1-telefon sherikni ko\'rdi');log('NATIJA: OK ('+Math.round(performance.now()-t0)+' ms)');A.close();B&&B.close()}};
-A.onerror=()=>log('XATO: ulanib bo\'lmadi');
+A.onerror=()=>log('XATO: ulanib bo\'lmadi');A.onclose=e=>log('yopildi: kod '+e.code);
 setTimeout(()=>{if(!L.some(x=>x.startsWith('NATIJA')))log('NATIJA: javob kelmadi')},15000);
 </script></body></html>
