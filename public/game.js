@@ -903,7 +903,9 @@ function updateCamera(dt, snap) {
   const flat = tmp.set(fwd.x, 0, fwd.z).normalize();
   const sp = Math.abs(st.v);
   st.airCam = (st.airCam || 0) + ((st.air ? 1 : 0) - (st.airCam || 0)) * Math.min(1, dt * 3);
-  const back = 2.35 + sp * 0.028 + focusK * 2.6, hgt = 0.82 + sp * 0.009 + st.airCam * 1.4 + focusK * 1.3;
+  // keng ekran (kompyuter): kamera torroq burchak va biroz yaqinroq, telefon (tik ekran) o'zgarmaydi
+  const asp = camera.aspect; let wideK = Math.min(1, Math.max(0, (asp - 1.0) / 0.45)); wideK = wideK * wideK * (3 - 2 * wideK);
+  const back = (2.35 + sp * 0.028) * (1 - wideK * 0.1) + focusK * 2.6, hgt = (0.82 + sp * 0.009) * (1 - wideK * 0.14) + st.airCam * 1.4 + focusK * 1.3;
   const lagC = snap ? 0 : (st.air ? 0 : sp / 8 * 0.75); // kamera kechikishini qoplash
   camPos.set(st.pos.x - flat.x * (back - lagC), st.pos.y + hgt, st.pos.z - flat.z * (back - lagC));
   // kamera yer ostiga tushmasin
@@ -917,8 +919,11 @@ function updateCamera(dt, snap) {
   camLook.lerp(lookS, snap ? 1 : 1 - Math.exp(-dt * 8));
   if (st.shake > 0) { camera.position.x += (R() - 0.5) * st.shake * 0.25; camera.position.y += (R() - 0.5) * st.shake * 0.25; st.shake = Math.max(0, st.shake - dt * 2.5); }
   camera.lookAt(camLook);
-  camera.fov = 56 + Math.min(13, sp * 0.38) + (fx.boostT > 0 ? 6 : 0); camera.updateProjectionMatrix();
-  if (bokeh) bokeh.uniforms.focus.value = camera.position.distanceTo(st.pos);
+  { const vT = 56 + Math.min(13, sp * 0.38) + (fx.boostT > 0 ? 6 : 0);
+    let f = vT;
+    if (wideK > 0) { const hT = (60 + Math.min(14, sp * 0.42) + (fx.boostT > 0 ? 7 : 0)) * Math.PI / 360; const vW = 2 * Math.atan(Math.tan(hT) / asp) * 180 / Math.PI; f = vT + (Math.min(vT, vW) - vT) * wideK; }
+    camera.fov = f; camera.updateProjectionMatrix(); }
+  if (bokeh) { bokeh.uniforms.focus.value = camera.position.distanceTo(st.pos); bokeh.uniforms.aperture.value = 0.0016 * (1 - wideK * 0.7); }
   // soya kamerasi mashina bilan yursin
   sun.target.position.copy(st.pos).addScaledVector(flat, 9); sun.position.copy(sun.target.position).add(SUNV);
   if (SK) { SK.dome.position.copy(camera.position); SK.dome.scale.setScalar(camera.far * 0.9); SK.mat.uniforms.fogC.value.copy(scene.fog.color); }
