@@ -4,7 +4,7 @@ import { mergeVertices, mergeGeometries } from './lib/jsm/utils/BufferGeometryUt
 import { TessellateModifier } from './lib/jsm/modifiers/TessellateModifier.js';
 
 const FA = 1.38, RA = -1.27;          // old va orqa o'q
-const WR = 0.35, WW = 0.28;           // g'ildirak radiusi va eni
+const WR = 0.35, WW = 0.31;           // g'ildirak radiusi va eni
 
 function shapeFrom(pts) { const s = new THREE.Shape(); s.moveTo(pts[0][0], pts[0][1]); for (let i = 1; i < pts.length; i++) s.lineTo(pts[i][0], pts[i][1]); return s; }
 function arc(cx, cy, r, a0, a1, n) { const o = []; for (let i = 0; i <= n; i++) { const a = a0 + (a1 - a0) * i / n; o.push([cx + Math.cos(a) * r, cy + Math.sin(a) * r]); } return o; }
@@ -283,7 +283,7 @@ export function makeSportsCar(opts = {}) {
   // ---------- g'ildiraklar ----------
   const wheels = [];
   for (const [z, front] of [[FA, 1], [RA, 0]]) for (const s of [-1, 1]) {
-    const pivot = new THREE.Group(); pivot.position.set(s * 0.79, WR, z); body.add(pivot);
+    const pivot = new THREE.Group(); pivot.position.set(s * 0.86, WR, z); body.add(pivot);
     const w = makeWheel(mats, s); pivot.add(w.spin); pivot.add(w.brake);
     wheels.push({ pivot, spin: w.spin, front });
   }

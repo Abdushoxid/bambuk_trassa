@@ -404,8 +404,13 @@ async function build() {
   }
   car = bakeCar(makeSportsCar());
   car.root.scale.setScalar(0.3);
-  const blob = new THREE.Mesh(new THREE.PlaneGeometry(2.6, 5.4), new THREE.MeshBasicMaterial({ map: TX.dot(), color: 0x000000, transparent: true, opacity: 0.5, depthWrite: false }));
-  blob.rotation.x = -Math.PI / 2; blob.position.y = 0.03; car.root.add(blob); car.shadow = blob;
+  const blob = new THREE.Mesh(new THREE.PlaneGeometry(2.9, 6.3), new THREE.MeshBasicMaterial({ map: blobTex(), color: 0x000000, transparent: true, opacity: 0.72, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -4 }));
+  blob.rotation.x = -Math.PI / 2; blob.position.set(0, 0.05, -0.2); car.root.add(blob); car.shadow = blob;
+  { // g'ildiraklar yerga tegib turgan joyda quyuq dog' (mashina yerda "turgani" seziladi)
+    const cm = new THREE.MeshBasicMaterial({ map: TX.dot(), color: 0x000000, transparent: true, opacity: 0.8, depthWrite: false });
+    const cg = new THREE.PlaneGeometry(0.5, 0.95);
+    for (const z of [1.38, -1.27]) for (const s of [-1, 1]) { const m = new THREE.Mesh(cg, cm); m.position.set(s * 0.86, -(z + 0.2), 0.012); m.userData.noCast = true; blob.add(m); }
+  }
   car.dirt = 0; car.mudCol = new THREE.Color(0x4a3220);
   scene.add(car.root);
   { // osma: kuzov g'ildiraklarsiz alohida qimirlaydi
@@ -448,6 +453,11 @@ function mergeGeoms(list) {
 }
 
 // --- O'yinchoq mashina: ko'k, oq chiziqli
+function blobTex() { // mashina ostidagi yumshoq to'rtburchak soya (chetlari xira, o'rtasi to'q)
+  const c = document.createElement('canvas'); c.width = 64; c.height = 128; const x = c.getContext('2d');
+  x.filter = 'blur(7px)'; x.fillStyle = '#fff'; x.beginPath(); x.roundRect ? x.roundRect(12, 14, 40, 100, 14) : x.rect(12, 14, 40, 100); x.fill();
+  return new THREE.CanvasTexture(c);
+}
 function makeCar() {
   const root = new THREE.Group(), body = new THREE.Group(); root.add(body);
   const paint = new THREE.MeshPhysicalMaterial({ color: 0x1f5fd6, metalness: 0.25, roughness: 0.32, clearcoat: 1, clearcoatRoughness: 0.04 });
@@ -508,7 +518,7 @@ function applyQuality() {
   const ms = hi ? 2048 : 1024;
   if (sun.shadow.mapSize.x !== ms) { sun.shadow.mapSize.set(ms, ms); if (sun.shadow.map) { sun.shadow.map.dispose(); sun.shadow.map = null; } }
   if (inst.culms) { inst.culms.count = hi ? inst.culms.userData.max : Math.floor(inst.culms.userData.max * 0.55); inst.leafs.count = hi ? inst.leafs.userData.max : Math.floor(inst.leafs.userData.max * 0.55); inst.grass.count = hi ? inst.grass.userData.max : Math.floor(inst.grass.userData.max * 0.4); inst.leafs.castShadow = hi; }
-  if (RC) { for (const r of RC.rivals) r.car.root.traverse((o) => { if (o.isMesh && o !== r.car.shadow) o.castShadow = hi; }); for (const g of RC.ghosts.values()) g.car.root.traverse((o) => { if (o.isMesh && o !== g.car.shadow) o.castShadow = hi; }); }
+  if (RC) { for (const r of RC.rivals) r.car.root.traverse((o) => { if (o.isMesh && o !== r.car.shadow && !o.userData.noCast) o.castShadow = hi; }); for (const g of RC.ghosts.values()) g.car.root.traverse((o) => { if (o.isMesh && o !== g.car.shadow && !o.userData.noCast) o.castShadow = hi; }); }
   if (Zn) for (const im of Zn.inst) { im.userData.max = im.userData.max || im.count; im.count = hi ? im.userData.max : Math.floor(im.userData.max * 0.5); }
   scene.fog.density = hi ? 0.016 : 0.021; baseFog.d = scene.fog.density;
   camera.far = hi ? 400 : 160; camera.updateProjectionMatrix();
@@ -798,7 +808,7 @@ function zoneFlash(z) {
   el.style.opacity = '1'; void el.offsetWidth; el.style.transition = 'opacity 1.3s ease-out'; el.style.opacity = '0';
 }
 // ---- shina izlari, suv favvorasi, loy, chang, qo'nish
-const WL = [[0.79, 1.38], [-0.79, 1.38], [0.79, -1.27], [-0.79, -1.27]];
+const WL = [[0.86, 1.38], [-0.86, 1.38], [0.86, -1.27], [-0.86, -1.27]];
 const _wp = new THREE.Vector3(), _sd = new THREE.Vector3(), _fw = new THREE.Vector3();
 const TK = { mud: { w: 0.085, c: [0.035, 0.022, 0.012, 0.9], life: 60 }, foam: { w: 0.1, c: [0.9, 0.95, 1, 0.24], life: 1.8 }, skid: { w: 0.075, c: [0.015, 0.015, 0.015, 0.6], life: 18 }, dirt: { w: 0.08, c: [0.1, 0.075, 0.05, 0.22], life: 10 } };
 function onWaterAt(s) { return s > TR.GLASS[0] + 8 && s < TR.GLASS[1] - 6; }
@@ -816,21 +826,21 @@ function surfaceFx(dt) {
   }
   if (onW && v > 1.5) { // orqa g'ildiraklardan suv favvorasi
     const n = Math.min(4, Math.ceil(v / 6));
-    for (const xs of [0.79, -0.79]) {
+    for (const xs of [0.86, -0.86]) {
       car.root.localToWorld(_wp.set(xs, 0.04, -1.35)); _wp.y = TR.LAKE_Y + 0.03;
       for (let j = 0; j < n; j++) PS.emit(_wp, _fw.x * v * 0.55 + _sd.x * xs * 1.4 * (0.4 + R()) + (R() - 0.5) * 0.5, 1 + R() * 2 + v * 0.07, _fw.z * v * 0.55 + _sd.z * xs * 1.4 * (0.4 + R()) + (R() - 0.5) * 0.5, { life: 0.5 + R() * 0.45, s0: 0.05, s1: 0.3 + R() * 0.25, a: 0.6, c: [0.86, 0.93, 0.98], g: 7, drag: 1.6 });
     }
     if (R() < 0.8) for (const xs of [0.95, -0.95]) { car.root.localToWorld(_wp.set(xs, 0.03, 1.95)); _wp.y = TR.LAKE_Y + 0.02; PS.emit(_wp, _fw.x * v * 0.82 + _sd.x * xs * 2.4, 0.5 + R() * 0.9, _fw.z * v * 0.82 + _sd.z * xs * 2.4, { life: 0.5, s0: 0.05, s1: 0.28, a: 0.5, c: [0.92, 0.96, 1], g: 5, drag: 2 }); }
   }
   if (!st.air && fx.inMud && v > 2) { // loy bo'laklari va loyqa tuman
-    for (const xs of [0.79, -0.79]) {
+    for (const xs of [0.86, -0.86]) {
       car.root.localToWorld(_wp.set(xs, 0.1, -1.3));
       for (let j = 0; j < 2; j++) PS.emit(_wp, _fw.x * v * 0.45 + (R() - 0.5) * 1.6, 1 + R() * 2.8, _fw.z * v * 0.45 + (R() - 0.5) * 1.6, { life: 0.75, s0: 0.035, s1: 0.055, a: 0.95, c: [0.05, 0.032, 0.016], g: 9.8, drag: 0.5 });
       if (R() < 0.35) PS.emit(_wp, _fw.x * v * 0.6, 0.3 + R() * 0.5, _fw.z * v * 0.6, { life: 1.2, s0: 0.12, s1: 0.75, a: 0.2, c: [0.12, 0.09, 0.06], g: -0.2, drag: 1.5 });
     }
   }
   if ((skid || (dusty && v > 14 && R() < 0.25)) && !onW && !fx.inMud && !st.air && R() < 0.6) { // chang
-    car.root.localToWorld(_wp.set((R() < 0.5 ? 1 : -1) * 0.79, 0.05, -1.3));
+    car.root.localToWorld(_wp.set((R() < 0.5 ? 1 : -1) * 0.86, 0.05, -1.3));
     PS.emit(_wp, _fw.x * v * 0.5, 0.3 + R() * 0.5, _fw.z * v * 0.5, { life: 1.4, s0: 0.12, s1: 1.0, a: skid ? 0.26 : 0.12, c: dusty ? [0.66, 0.6, 0.48] : [0.62, 0.6, 0.58], g: -0.25, drag: 1.8 });
   }
   if (DEC && !st.air && fx.inMud) for (const pd of DEC.puddles) { // ko'lmakdan o'tish
@@ -905,7 +915,7 @@ function updateCamera(dt, snap) {
   st.airCam = (st.airCam || 0) + ((st.air ? 1 : 0) - (st.airCam || 0)) * Math.min(1, dt * 3);
   // keng ekran (kompyuter): kamera torroq burchak va biroz yaqinroq, telefon (tik ekran) o'zgarmaydi
   const asp = camera.aspect; let wideK = Math.min(1, Math.max(0, (asp - 1.0) / 0.45)); wideK = wideK * wideK * (3 - 2 * wideK);
-  const back = (2.35 + sp * 0.028) * (1 - wideK * 0.1) + focusK * 2.6, hgt = (0.82 + sp * 0.009) * (1 - wideK * 0.14) + st.airCam * 1.4 + focusK * 1.3;
+  const back = (2.35 + sp * 0.028) * (1 - wideK * 0.04) + focusK * 2.6, hgt = (0.82 + sp * 0.009) * (1 + wideK * 0.12) + st.airCam * 1.4 + focusK * 1.3;
   const lagC = snap ? 0 : (st.air ? 0 : sp / 8 * 0.75); // kamera kechikishini qoplash
   camPos.set(st.pos.x - flat.x * (back - lagC), st.pos.y + hgt, st.pos.z - flat.z * (back - lagC));
   // kamera yer ostiga tushmasin
@@ -915,13 +925,13 @@ function updateCamera(dt, snap) {
   if (!st.cam) st.cam = camPos.clone();
   st.cam.lerp(camPos, k);
   camera.position.copy(st.cam);
-  lookS.set(st.pos.x + flat.x * (3.0 - focusK * 2.2), st.pos.y + 0.45, st.pos.z + flat.z * (3.0 - focusK * 2.2));
+  lookS.set(st.pos.x + flat.x * (3.0 - focusK * 2.2), st.pos.y + 0.45 - wideK * 0.22, st.pos.z + flat.z * (3.0 - focusK * 2.2));
   camLook.lerp(lookS, snap ? 1 : 1 - Math.exp(-dt * 8));
   if (st.shake > 0) { camera.position.x += (R() - 0.5) * st.shake * 0.25; camera.position.y += (R() - 0.5) * st.shake * 0.25; st.shake = Math.max(0, st.shake - dt * 2.5); }
   camera.lookAt(camLook);
   { const vT = 56 + Math.min(13, sp * 0.38) + (fx.boostT > 0 ? 6 : 0);
     let f = vT;
-    if (wideK > 0) { const hT = (60 + Math.min(14, sp * 0.42) + (fx.boostT > 0 ? 7 : 0)) * Math.PI / 360; const vW = 2 * Math.atan(Math.tan(hT) / asp) * 180 / Math.PI; f = vT + (Math.min(vT, vW) - vT) * wideK; }
+    if (wideK > 0) { const hT = (63 + Math.min(14, sp * 0.42) + (fx.boostT > 0 ? 7 : 0)) * Math.PI / 360; const vW = 2 * Math.atan(Math.tan(hT) / asp) * 180 / Math.PI; f = vT + (Math.min(vT, vW) - vT) * wideK; }
     camera.fov = f; camera.updateProjectionMatrix(); }
   if (bokeh) { bokeh.uniforms.focus.value = camera.position.distanceTo(st.pos); bokeh.uniforms.aperture.value = 0.0016 * (1 - wideK * 0.7); }
   // soya kamerasi mashina bilan yursin

@@ -146,7 +146,7 @@ export function ghostFor(RC, id, slot) {
   if (!g) {
     const c = cloneCar(RC.ctx.car, SLOT_COLORS[slot % 4]);
     c.root.scale.setScalar(0.3); addShadow(c, RC.ctx.car); RC.ctx.scene.add(c.root);
-    const hs = RC.ctx.hiShadow ? RC.ctx.hiShadow() : true; c.root.traverse((o) => { if (o.isMesh && o !== c.shadow) o.castShadow = hs; });
+    const hs = RC.ctx.hiShadow ? RC.ctx.hiShadow() : true; c.root.traverse((o) => { if (o.isMesh && o !== c.shadow && !o.userData.noCast) o.castShadow = hs; });
     g = { id, slot, car: c, name: `${slot + 1}-o'yinchi`, s: 0, d: 0, v: 0, air: false, finishT: null, pos: new THREE.Vector3(), q: new THREE.Quaternion(), tp: new THREE.Vector3(), tq: new THREE.Quaternion(), at: 0, seen: false };
     RC.ghosts.set(id, g);
   }
